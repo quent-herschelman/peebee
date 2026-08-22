@@ -163,7 +163,7 @@ Gaussian Fitting
     gaussian_fitter = setup_fitter(gaussian_noise, alos_outliers)
     
     # Add noise parameter to optimization
-    gaussian_fitter.configure_params({'noise.sigma': (0.1, 10.0)})
+    gaussian_fitter.configure_params({**gaussian_fitter.param_bounds, 'noise.sigma': (0.1, 10.0)})
     
     print("Fitting with Gaussian noise model...")
     gaussian_results = gaussian_fitter.optimize(method='gradient_descent')
@@ -183,7 +183,7 @@ Lorentzian Fitting
     lorentz_fitter = setup_fitter(lorentz_noise, alos_outliers)
     
     # Add noise parameter to optimization
-    lorentz_fitter.configure_params({'noise.gamma': (0.1, 10.0)})
+    lorentz_fitter.configure_params({**lorentz_fitter.param_bounds, 'noise.gamma': (0.1, 10.0)})
     
     print("Fitting with Lorentzian noise model...")
     lorentz_results = lorentz_fitter.optimize(method='gradient_descent')
@@ -225,10 +225,10 @@ Compare how each noise model handles outliers:
               f"{lorentz_recovery - gauss_recovery:+9.1f}%")
     
     # Residual analysis
-    fit_model.set_params(gaussian_results.best_fit_params)
+    fit_model.set_params({k: v for k, v in gaussian_results.best_fit_params.items() if k in fit_model.param_names})  # skip 'noise.gamma'
     residuals_gaussian = alos_outliers - fit_model.alos(l_test, b_test, d_test)
     
-    fit_model.set_params(lorentz_results.best_fit_params) 
+    fit_model.set_params({k: v for k, v in lorentz_results.best_fit_params.items() if k in fit_model.param_names})  # skip 'noise.gamma'
     residuals_lorentz = alos_outliers - fit_model.alos(l_test, b_test, d_test)
     
     print(f"\nResidual analysis:")

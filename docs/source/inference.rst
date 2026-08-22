@@ -118,11 +118,14 @@ Gradient Descent
 Fast local optimization, good when you have reasonable starting values:
 
 .. code-block:: python
+    import time
 
     # Gradient-based optimization (scipy's minimize)
+    start_time = time.perf_counter()
     results_gd = fitter.optimize(method='gradient_descent')
+    end_time = time.perf_counter()
     print(f"Gradient descent: χ² = {results_gd.reduced_chi2:.3f}, "
-          f"time = {results_gd.optimization_time:.2f}s")
+          f"time = {(end_time - start_time):.2f}s")
 
 Differential Evolution
 ~~~~~~~~~~~~~~~~~~~~~~
@@ -132,9 +135,11 @@ Global optimization, robust to initial conditions but slower:
 .. code-block:: python
 
     # Global optimization with differential evolution
+    start_time = time.perf_counter()
     results_de = fitter.optimize(method='differential_evolution')
+    end_time = time.perf_counter()
     print(f"Differential evolution: χ² = {results_de.reduced_chi2:.3f}, "
-          f"time = {results_de.optimization_time:.2f}s")
+          f"time = {(end_time - start_time):.2f}s")
 
 Least Squares with Loss Functions
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -345,9 +350,9 @@ Analyze fit residuals to identify systematic issues.
 
     # Calculate residuals for best model
     best_model = real_fitter.model
-    best_model.set_params(real_results.best_fit_params)
+    best_model.set_params({k:v for k, v in real_results.best_fit_params.items() if k in best_model.param_names})  # skip 'noise.gamma'
     
-    alos_predicted = best_model.alos(df['l'], df['b'], df['d'])
+    alos_predicted = best_model.alos(df['l'].to_numpy(), df['b'].to_numpy(), df['d'].to_numpy())
     residuals = df['alos_obs'] - alos_predicted
     normalized_residuals = residuals / df['alos_err']
     

@@ -42,10 +42,10 @@ Other halo models available:
     from peebee.models import Hernquist, SphericalFlatRC
     
     # Hernquist profile (often used for bulges)
-    hernquist = Hernquist(m=2e10, a=0.7)  # mass, scale radius
+    hernquist = Hernquist(m_tot=2e10, r_s=0.7)  # mass, scale radius
     
     # Spherical model with flat rotation curve
-    flat_halo = SphericalFlatRC(v_0=220.0, r_0=8.0)  # circular velocity, scale radius
+    flat_halo = SphericalFlatRC(vcirc=220.0)  # circular velocity
     
     # Test at same position
     l, b, d = 45.0, 10.0, 1.5  # Galactic coordinates
@@ -72,7 +72,7 @@ Several disk models are available for representing stellar and gas disks:
     mn_disk = MiyamotoNagaiDisk(m_tot=5e10, a=3.0, b=0.3)  # mass, radial scale, vertical scale
     
     # Exponential disk profile
-    exp_disk = ExponentialDisk(m_tot=4e10, h_R=2.8, h_z=0.3)  # mass, radial scale height, vertical scale height
+    exp_disk = ExponentialDisk(rho0=4e10, hz=0.3)  # midplane density, vertical scale height
     
     print(f"Disk models available:")
     print(f"  MN disk: {mn_disk.name} ({mn_disk.nparams} params)")
@@ -177,7 +177,7 @@ For realistic modeling, you might need many components:
     dark_halo = NFW(m_vir=1.2e12, r_s=18.0)
     stellar_disk = MiyamotoNagaiDisk(m_tot=4.5e10, a=2.8, b=0.28) 
     gas_disk = MiyamotoNagaiDisk(m_tot=1.2e10, a=3.5, b=0.085)
-    bulge = Hernquist(m=2.0e10, a=0.7)
+    bulge = Hernquist(m_tot=2.0e10, r_s=0.7)
     central_bh = PointMass(m=4.15e6)
     
     # Combine all components
@@ -236,7 +236,7 @@ Many parameters span orders of magnitude. Use logarithmic scaling for masses:
     
     print("Parameters with log scaling:")
     for name in realistic_mw.param_names:
-        is_log = name in realistic_mw.log_params
+        is_log = name in realistic_mw.get_log_params()
         value = realistic_mw.params[name]
         if is_log:
             print(f"  {name}: {value:.3f} (log₁₀)")
