@@ -289,17 +289,17 @@ Use state-of-the-art models from the Gala library:
 .. code-block:: python
 
     try:
-        from gala.potential import MilkyWayPotential2022, NFWPotential
+        from gala.potential import MilkyWayPotential, NFWPotential
         from peebee.models import GalaPotential
         
         # Wrap the full MilkyWayPotential2022
-        mw2022 = GalaPotential(MilkyWayPotential2022())
+        mw2022 = GalaPotential(MilkyWayPotential(version="v2")) # MilkyWayPotential2022
         
         print(f"Gala model: {mw2022.name}")
         print(f"Parameters: {len(mw2022.params)} total")
         
         # You can also wrap individual components
-        mw_components = MilkyWayPotential2022()
+        mw_components = MilkyWayPotential(version="v2") # MilkyWayPotential2022
         
         gala_halo = GalaPotential(mw_components['halo'])
         gala_disk = GalaPotential(mw_components['disk'])

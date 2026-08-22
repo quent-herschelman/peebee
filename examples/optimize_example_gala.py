@@ -6,7 +6,7 @@
 import numpy as np
 from peebee import optimize, sampling, models
 from peebee.noise import GaussianNoise
-from gala.potential import MilkyWayPotential2022
+from gala.potential import MilkyWayPotential
 
 #------------------------------
 # Generate mock data
@@ -15,7 +15,7 @@ from gala.potential import MilkyWayPotential2022
 print('Generating mock data...')
 
 # Define a simple Galactic potential model (disk + halo)
-model = models.GalaPotential(MilkyWayPotential2022())
+model = models.GalaPotential(MilkyWayPotential(version="v2")) # MilkyWayPotential2022
 
 # turn on log scaling for the masses to avoid numerical issues during optimization
 # (if you don't do this, the optimizer will have a hard time finding the right parameters because the mass can vary over many orders of magnitude)
@@ -55,7 +55,7 @@ print('Done generating mock data.\n')
 print('\nOptimizing all parameters...')
 
 #only going to fit the disk and halo components of the potential to simplify the optimization, but you could also add the other components if you wanted to
-model = models.GalaPotential(MilkyWayPotential2022()['halo']) + models.GalaPotential(MilkyWayPotential2022()['disk'])
+model = models.GalaPotential(MilkyWayPotential(version="v2")['halo']) + models.GalaPotential(MilkyWayPotential(version="v2")['disk']) # MilkyWayPotential2022
 
 #vary the parameters a little bit so that we actually have something to optimize
 model.set_params({'NFWPotential.m': 4e11, 'NFWPotential.r_s': 17., 'MN3ExponentialDiskPotential.m': 3e10, 'MN3ExponentialDiskPotential.h_R': 3.0, 'MN3ExponentialDiskPotential.h_z': 0.4})

@@ -11,7 +11,7 @@ Peebee's core functionality is computing line-of-sight (LOS) accelerations from 
 Quick Start with Gala's Milky Way Potential
 --------------------------------------------
 
-The easiest way to get started is using Gala's comprehensive ``MilkyWayPotential2022``, which includes realistic disk, halo, bulge, and bar components.
+The easiest way to get started is using Gala's comprehensive ``MilkyWayPotential``, which includes realistic disk, halo, bulge, and bar components.
 
 Basic Setup
 ~~~~~~~~~~~
@@ -20,10 +20,10 @@ Basic Setup
 
     import numpy as np
     from peebee.models import GalaPotential
-    from gala.potential import MilkyWayPotential2022
+    from gala.potential import MilkyWayPotential
     
     # Wrap Gala's modern Milky Way potential
-    mw_potential = GalaPotential(MilkyWayPotential2022())
+    mw_potential = GalaPotential(MilkyWayPotential(version="v2")) # MilkyWayPotential2022
     
     print(f"Model components: {mw_potential.name}")
     print(f"Parameters: {list(mw_potential.params.keys())}")
@@ -183,7 +183,7 @@ You can access individual components of the Gala potential:
 .. code-block:: python
 
     # Access individual potential components
-    mw2022 = MilkyWayPotential2022()
+    mw2022 = MilkyWayPotential(version="v2") # MilkyWayPotential2022
     
     # Create models for individual components
     disk_model = GalaPotential(mw2022['disk'])
