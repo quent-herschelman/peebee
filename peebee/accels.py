@@ -19,8 +19,8 @@ def pbdot_gr(pb, mp, mc, e):
 	Adapted from Weisberg & Huang (2016). 
 
 	:pb (float or array_like): Orbital period (days)
-	:mp (float or array_like): Mass of the pulsar (M$_\odot$)
-	:mc (float or array_like): Mass of the companion (M$_\odot$)
+	:mp (float or array_like): Mass of the pulsar (M$_\\odot$)
+	:mc (float or array_like): Mass of the companion (M$_\\odot$)
 	:e (float or array_like): Orbital eccentricity
 	
 	:returns: pbdot_gr (float or array_like) - Change in orbital period due to GR (s/s)
@@ -118,7 +118,7 @@ def alos_orb_gal(*args):
 	pbdot_shk_i = pdot_shk(pb, mu, d)
 
 	pbdot_gr_i = 0 #if non_gr mode, just ignore gr term
-	if mode == 'gr':
+	if len(args) == 7: # mode == 'gr'
 		mp = args[4]
 		mc = args[5]
 		e = args[6]
@@ -148,9 +148,9 @@ def alos_spin_gal(d, ps, psdot_obs, mu):
 	"""
 
 	psdot_shk = pdot_shk(ps, mu, d)
-	psdot_b = psdot_b(ps, psdot_obs, mu, d)
+	psdot_b_i = psdot_b(ps, psdot_obs, mu, d)
 
-	psdot_act = psdot_obs - psdot_shk - psdot_b
+	psdot_act = psdot_obs - psdot_shk - psdot_b_i
 
 	#TODO: should get c from somewhere, also unitful rather than hard-coded conversion here
 	return psdot_act*3e8/ps*3.154e10 #to mm/s/yr

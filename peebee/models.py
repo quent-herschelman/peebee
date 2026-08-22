@@ -1664,7 +1664,7 @@ class SphericalFlatRC(Model):
 		
 		:returns: acceleration (tuple) - Three-component acceleration (ax, ay, az) in mm/s/yr
 		"""
-
+		vcirc, = self.log_corr_params()
 		if vcirc == 0.:
 			vcirc = vlsr
 
