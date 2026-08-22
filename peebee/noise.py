@@ -198,4 +198,10 @@ class PowerLawNoise(NoiseModel):
 		:returns: neg_log_likelihood (float) - Negative log-likelihood: zeta*ln(residuals) + ln(r_min^(1-zeta) - r_max^(1-zeta)) - ln(zeta-1)
 		"""
 		zeta = self.params['zeta']
-		return np.sum(zeta*np.log(residuals) + np.log(np.min(residuals)**(1 - zeta) - np.max(residuals)**(1-zeta)) - np.log(zeta - 1))
+		r_min = np.min(residuals)
+		r_max = np.max(residuals)
+
+		# handle single-value or degenerate case, where the interval width is zero, like a Dirac delta
+		norm = 0.0 if r_max == r_min else np.log(r_min**(1 - zeta) - r_max**(1 - zeta))
+				
+		return np.sum(zeta*np.log(residuals) + norm - np.log(zeta - 1))
