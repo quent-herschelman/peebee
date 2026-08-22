@@ -12,6 +12,7 @@ reach out and ask that it be added to a future version of peebee.
 
 import numpy as np
 import astropy.units as u
+from types import MappingProxyType
 
 from .utils import mags
 from .transforms import convert_to_frame
@@ -1897,7 +1898,7 @@ class GalaPotential(Model):
 			raise ImportError("gala is required to use the GalaPotential model. Please install gala to use this model.")
 
 		#if passed in a composite gala potential, turn this into a peebee composite potential of individual GalaPotentials
-		if isinstance(pot.parameters, gala.util.ImmutableDict): #easiest way to check the various types of Gala composite potential classes
+		if isinstance(pot.parameters, MappingProxyType) or (hasattr(gala.util, 'ImmutableDict') and isinstance(pot.parameters, gala.util.ImmutableDict)): # Gala v1.11.0 uses MappingProxyType
 			model = CompositeModel({name: GalaPotential(pot[name], **kwargs) for name in list(pot)})
 			return model
 		else:
