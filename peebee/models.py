@@ -1453,7 +1453,7 @@ class OffsetExponentialDisk(Model):
 		:returns: None
 		"""
 		super().__init__()
-		self.name = 'Exponential Disk'
+		self.name = 'Offset Exponential Disk'
 		self.param_names = ['rho0', 'hz', 'vlsr', 'z0']
 		self.param_defaults = [None, None, vlsr, 0.] #None if required param
 		self._finish_init_model(**kwargs)
