@@ -722,6 +722,104 @@ class NFW(Model):
 		return rho #Msun/kpc^3
 
 #--------------------------
+# Offset NFW
+#--------------------------
+class OffsetNFW(Model):
+	"""
+	Navarro-Frenk-White (NFW) dark matter halo profile with vertical offset.
+	
+	Identical to the standard NFW potential except the z0 parameter
+	describes a vertical shift in the midplane height.
+	"""
+
+	#rho0 = Msun/kpc^3, rs = kpc
+	def __init__(self, **kwargs):
+		"""
+		Initialize NFW halo model.
+		
+		:m_vir (float): Virial mass (M_sun)
+		:r_s (float): Scale radius (kpc) 
+		:q (float, optional): Flattening parameter for oblate halo. Default is 1.0 (spherical).
+		:z0 (float, optional): Vertical offset of midplane (kpc). Default is 0.
+		:**kwargs: Parameter values to set
+		
+		:returns: None
+		"""
+		super().__init__()
+		self.name = 'Offset NFW'
+		self.param_names = ['m_vir', 'r_s', 'q', 'z0']
+		self.param_defaults = [None, None, 1., 0.] #None if required param
+		self._finish_init_model(**kwargs)
+
+	def accel(self, x, y, z, **kwargs):
+		"""
+		Compute NFW halo acceleration.
+		
+		:x (array_like): X coordinates (kpc)
+		:y (array_like): Y coordinates (kpc)
+		:z (array_like): Z coordinates (kpc)
+		:**kwargs: Additional keyword arguments
+		
+		:returns: acceleration (tuple) - Three-component acceleration (ax, ay, az) in mm/s/yr
+		"""
+		mvir, rs, q, z0 = self.log_corr_params()
+		zi = z - z0
+
+		#TODO: remove this later if it isn't a problem
+		# if q is None:
+		# 	r = (x**2 + y**2 + zi**2)**0.5
+		# else:
+		r = (x**2 + y**2 + (zi/q)**2)**0.5
+		R = (x**2 + y**2)**0.5
+
+		rvir = (3/(4*np.pi) * mvir / (200*rho_crit))**(1/3) 
+		c = rvir / rs
+		# rho0 = mvir / (4*np.pi * rs**3 * (np.log(1 + c) - c/(1+c)) )
+
+		# ar = -4*np.pi*G*rho0*rs**2*R*(rs * np.log(1 + r/rs) / r**3 - 1 / (r**2 * (1 + r/rs)))
+		# az = -4*np.pi*G*rho0*rs**2*z*(rs * np.log(1 + r/rs) / r**3 - 1 / (r**2 * (1 + r/rs)))
+
+		# ax = ar*x/R
+		# ay = ar*y/R
+
+		ar_r = (G*mvir)/(np.log(1+c) - c/(1+c)) * (r/(r+rs) - np.log(1 + r/rs))/r**3 #ar/r
+		ax = ar_r*x
+		ay = ar_r*y
+		az = ar_r*zi #also zi/q?
+
+		# Convert to mm/s/yr
+		ax *= kpcs2tommsyr
+		ay *= kpcs2tommsyr
+		az *= kpcs2tommsyr
+
+		return ax, ay, az
+
+	def density(self, x, y, z, **kwargs):
+		"""
+		Compute NFW density profile.
+		
+		:x (array_like): X coordinates (kpc)
+		:y (array_like): Y coordinates (kpc)
+		:z (array_like): Z coordinates (kpc)
+		:**kwargs: Additional keyword arguments
+		
+		:returns: density (array_like) - Mass density (M_sun/kpc^3)
+		"""
+		mvir, rs, q, z0 = self.log_corr_params()
+		zi = z - z0
+
+		r = (x**2 + y**2 + (zi/q)**2)**0.5
+		R = (x**2 + y**2)**0.5
+
+		rvir = (3/(4*np.pi) * mvir / (200*rho_crit))**(1/3) 
+		c = rvir / rs
+		rho0 = mvir / (4*np.pi * rs**3 * (np.log(1 + c) - c/(1+c)) )
+
+		rho = rho0 / ((r/rs)*(1+r/rs)**2)
+
+		return rho #Msun/kpc^3
+
+#--------------------------
 # Hernquist #TODO: should be hardcoded, rather than defaulting to a galpy potential
 #--------------------------
 class Hernquist(Model):
