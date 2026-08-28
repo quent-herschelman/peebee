@@ -235,8 +235,9 @@ Many parameters span orders of magnitude. Use logarithmic scaling for masses:
     ])
     
     print("Parameters with log scaling:")
+    realistic_mw_log_params = realistic_mw.get_log_params()
     for name in realistic_mw.param_names:
-        is_log = name in realistic_mw.get_log_params()
+        is_log = realistic_mw_log_params.get(name)
         value = realistic_mw.params[name]
         if is_log:
             print(f"  {name}: {value:.3f} (log₁₀)")
