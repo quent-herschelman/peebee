@@ -1428,6 +1428,66 @@ class ExponentialDisk(Model):
 		return ax, ay, az
 
 #--------------------------
+# Offset Exponential Disk (NOT a Double Exponential Disk!)
+#--------------------------
+class OffsetExponentialDisk(Model):
+	"""
+	Exponential disk model with vertical offset.
+	
+	Identical to the standard Exponential potential except the z0 parameter
+	describes a vertical shift in the midplane height.
+	"""
+
+	#rho0 = Msun/kpc^3 (density in the midplane)
+	#hz = kpc, scale height
+	def __init__(self, **kwargs):
+		"""
+		Initialize exponential disk model.
+		
+		:rho0 (float): Midplane density (M_sun/kpc^3)
+		:hz (float): Vertical scale height (kpc)
+		:vlsr (float, optional): Local standard of rest velocity (km/s). Default uses global vlsr.
+		:z0 (float, optional): Vertical offset of midplane (kpc). Default is 0.
+		:**kwargs: Parameter values to set
+		
+		:returns: None
+		"""
+		super().__init__()
+		self.name = 'Exponential Disk'
+		self.param_names = ['rho0', 'hz', 'vlsr', 'z0']
+		self.param_defaults = [None, None, vlsr, 0.] #None if required param
+		self._finish_init_model(**kwargs)
+
+	def accel(self, x, y, z, **kwargs):
+		"""
+		Compute exponential disk acceleration.
+		
+		:x (array_like): X coordinates (kpc)
+		:y (array_like): Y coordinates (kpc)
+		:z (array_like): Z coordinates (kpc)
+		:**kwargs: Additional keyword arguments
+		
+		:returns: acceleration (tuple) - Three-component acceleration (ax, ay, az) in mm/s/yr
+		"""
+		rho0, hz, v0, z0 = self.log_corr_params()
+
+		R = (x**2 + y**2)**0.5
+		zi = z - z0
+
+		ar = -v0**2/R*kmtokpc**2
+		az = -4*np.pi*rho0*G*hz*(1 - np.exp(-np.abs(zi)/hz))*np.sign(zi)
+
+		ax = ar*x/R
+		ay = ar*y/R
+
+		# Convert to mm/s/yr
+		ax *= kpcs2tommsyr
+		ay *= kpcs2tommsyr
+		az *= kpcs2tommsyr
+
+		return ax, ay, az
+
+#--------------------------
 # Isothermal Disk with Beta 
 #--------------------------
 class IsothermalDiskBeta(Model):
